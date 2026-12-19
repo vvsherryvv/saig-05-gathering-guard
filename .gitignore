@@ -10,3 +10,6 @@ models/*.bin
 models/*.safetensors
 wheelhouse/
 *.pyc
+
+.ruff_cache/
+runtime_data/

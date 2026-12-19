@@ -12,11 +12,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY app/ ./app/
+COPY backend/ ./backend/
 COPY configs/ ./configs/
 COPY models/ ./models/
-COPY static/ ./static/
+COPY frontend/ ./frontend/
 COPY sample_data/ ./sample_data/
 
 EXPOSE 8050
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8050"]
+CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8050"]

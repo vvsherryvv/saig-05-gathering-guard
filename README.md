@@ -1,6 +1,44 @@
-# #05 街区异常聚集识别与防误报平台（端侧离线工程版）
+# 05 · 异常聚集与人群突然汇聚预警
 
-> 统一平台总控与多视角评测仓库：[saig-workbench](https://github.com/vvsherryvv/saig-workbench) ｜ 支持 12 路全天候监控视频（含雨雪天气）实时连续抽帧生成人数变化曲线与时空围聚分析。
+先检测行人中心点，再按观察区域和时间窗口判断人数突增、持续围聚及免提示时段。
+
+[源码导读](#源码导读) · [系统架构](docs/ARCHITECTURE.md) · [接口与复测](docs/verification.md) · [样例数据](sample_data/) · [交付材料](deliverables/) · [模型清单](models/README.md)
+
+![异常聚集与人群突然汇聚预警演示](deliverables/screenshots/01_surge.png)
+
+## 源码导读
+
+| 环节 | 实现 |
+| --- | --- |
+| 序列校验 | [`backend/app/api/schemas.py`](backend/app/api/schemas.py) |
+| 人体检测 | [`backend/app/services/detection.py`](backend/app/services/detection.py) |
+| 空间聚类 | [`backend/app/algorithms/clustering.py`](backend/app/algorithms/clustering.py) |
+| 时间窗口 | [`backend/app/services/gathering.py`](backend/app/services/gathering.py) |
+| 前端交互 | [`frontend/src/components/plot.js`](frontend/src/components/plot.js) |
+| 回归测试 | [`tests/test_rules.py`](tests/test_rules.py) |
+
+[后端入口](backend/app/main.py) 负责组装 FastAPI 服务。浏览器从 [前端入口](frontend/src/main.js) 加载交互逻辑，沿用 `/static` 资源地址，无需额外启动前端服务器。
+
+时间窗口使用观测时间，采样间隔和区域设置会改变触发结果。
+
+## 本地运行
+
+建议使用 Python 3.12 和 Node.js 22。请在仓库根目录运行命令。模型权重未随 Git 源码分发，放在 `models/` 下。需 `yolo11m.pt`。已有离线包时可复用包中的模型。
+
+```bash
+make install
+make dev
+```
+
+打开 [本地页面](http://127.0.0.1:8050/)。环境已就绪时可直接 `bash start.sh`。端口可通过 `PORT` 修改。
+
+## 验证
+
+- `make lint` 检查 Python 与 JavaScript 语法。
+- `make test` 执行测试。[GitHub Actions](.github/workflows/ci.yml) 只运行无需模型的检查。
+- `make benchmark` 复测本题。先启动服务。每组序列检查人数变化、持续时间和排队等对照条件。
+
+详见 [接口、评测条件与部署](docs/verification.md) 和 [开源许可](LICENSE)。
 
 ## 工程研发路线：场景 → 选型 → 多视角评测 → 实测指标
 
@@ -13,29 +51,7 @@
    - 内置 8 组回归场景（人数突增、持续围聚、排队区白名单、表演区白名单、活动时段、正常通行、雨中突增、雪中围聚）全部通过 `pytest` 自动化验证，完整结果见 [selftest.json](deliverables/selftest.json)。
 
 
-### 4. 工程目录结构与自动化验证
-- **声明式配置**：[`configs/edge_config.yaml`](configs/edge_config.yaml)（集中管理模型、阈值与合规红线）
-- **架构与选型文档**：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)（含 Mermaid 架构图、ADR 选型记录与端侧实测指标）
-- **自动化测试与 CI**：[`tests/`](tests/) + [`.github/workflows/ci.yml`](.github/workflows/ci.yml) + [`Makefile`](Makefile) + [`pyproject.toml`](pyproject.toml)，执行 `make check` 一键完成语法检查、合规红线校验与端侧接口测试
-- **全天候监控流**：已接入总控工作台 **12 路 3 秒循环监控流**（`C01–C09` 对应 `#01–#09` 阳性样例流 + `C10–C12` 雨雾/大雪恶劣天气流），支持内网 `rtsp://` 零代码替换
 
-```text
-gathering-guard/
-├── .github/workflows/ci.yml   # GitHub Actions 语法与合规红线 CI
-├── app/                       # FastAPI 服务（main.py）与可单测聚拢规则引擎（rules.py）
-├── configs/edge_config.yaml   # 增速倍率、围聚人数与合规配置
-├── docs/ARCHITECTURE.md       # 端侧架构图、时空聚拢 ADR 与实测指标
-├── models/README.md           # YOLO11m 行人检测权重清单与许可说明
-├── sample_data/               # 合规广场聚集（2→17人）与冬季雨雪样本
-├── scripts/                   # benchmark.py / install-offline.sh
-├── static/                    # 零外部 CDN 值班界面（含排队/表演豁免区）
-├── tests/                     # 规则边界单测、API 与合规测试
-├── Dockerfile                 # 端侧容器镜像定义
-├── Makefile                   # make run / lint / test / check
-└── pyproject.toml             # 项目元数据与 pytest 配置
-```
-
----
 
 江岸区公安分局 · T01 公共安全视觉 AI · 端侧离线工程模块
 
@@ -91,7 +107,7 @@ bash start.sh
 
 程序按 [AGPL-3.0](LICENSE) 提供，使用 Ultralytics YOLO11m（ultralytics 8.4.245，AGPL-3.0，见随附许可证）。依赖的许可证保留在各 wheel 中。模型来源为 [Ultralytics YOLO11](https://github.com/ultralytics/ultralytics)，沿用本机已下载的权重。32 张演示图均由本次 AI 生成，两组分格提取，每 4 张一组，拍摄时间为模拟。无外部图片数据集或真实监控素材。winter 包含雨中突增、雪中围聚和两组普通通行画面，雨雪为场景描述，未做气象分类。
 
-服务启动后执行 `.venv/bin/python scripts/benchmark.py` 复测并刷新数据。执行 `.venv/bin/python -m pytest -q` 检查规则与图片接口。详细数据见 deliverables/selftest.json。事件按每组是否在预设条件下出现预期类别核对，不代表逐人计数准确率。
+服务启动后执行 `.venv/bin/python evaluation/benchmark.py` 复测并刷新数据。执行 `.venv/bin/python -m pytest -q` 检查规则与图片接口。详细数据见 deliverables/selftest.json。事件按每组是否在预设条件下出现预期类别核对，不代表逐人计数准确率。
 
 - 普通及雨雪合成演练中突增 2/2、持续围聚 2/2。雨天组在初版 768 输入下仅增 9 人，改用 1152 后增 12 人。该组参与调参，不是独立验证。排队区、表演区、活动时段三次白名单演练均按预期生效。
 - 关闭排队白名单后，同一组正常排队图产生 1 次围聚误报。表演区与活动时段为复用演练图片的规则对照，系统不会自行判定表演或排队性质。

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>街区异常聚集提醒看板 · #05</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/static/src/styles/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-badge">聚</div><div>
+    <h1>街区异常聚集提醒看板 <span>#05</span></h1>
+    <div class="brand-sub">看人数是否突然增加 · 看同一位置是否持续围聚</div>
+  </div></div>
+  <div class="compliance-strip">
+    <span class="pill">🔒 本地离线（不传云端）</span>
+    <span class="pill">🚫 不识别人脸和身份</span>
+    <span class="pill warn">👮 仅作提醒 · 需人工确认</span>
+    <span class="pill info" id="device">连接中</span>
+  </div>
+  <div class="quick-hint"><b>3步上手</b><span>① 点下方场景或传连续照片</span><span>② 看人数曲线与红色围聚框</span><span>③ 可勾“排队区/表演区”避免误报</span></div>
+  <div class="top-actions">
+    <input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+    <button class="btn primary big" id="upload">📤 上传照片 / 连续图片</button>
+  </div>
+</header>
+<section class="guide-strip"><div class="guide-box">
+  <div class="guide-step"><div class="step-num">1</div><div class="step-text"><strong>选演示场景，或拖入同一机位的连续图片</strong><span>按文件名排序，填入第一张时间和每张间隔</span></div></div>
+  <div class="guide-step"><div class="step-num">2</div><div class="step-text"><strong>画出观察区，排除正常排队和演出</strong><span>可单独设置活动时段，白名单外仍正常检测</span></div></div>
+  <div class="guide-step"><div class="step-num">3</div><div class="step-text"><strong>看人数曲线，点提醒回看当时画面</strong><span>核实后记录判断，可保存带人数曲线的截图</span></div></div>
+</div></section>
+<main class="layout">
+<section class="col-left">
+  <div class="alert-banner level-normal" id="banner" aria-live="polite">
+    <div class="alert-left"><div class="alert-dot"></div><div><div class="alert-title" id="headline">正在连接本地模型…</div><div class="alert-hint" id="hint"></div></div></div>
+    <div class="advisory-tag">⚠️ 仅作提醒 · 需人工确认</div>
+  </div>
+  <div class="card">
+    <div class="canvas-toolbar">
+      <div class="tool-group" id="tools">
+        <button class="btn sm" data-box="roi">▧ 画观察区</button>
+        <button class="btn sm" data-box="queue">画排队区</button>
+        <button class="btn sm" data-box="show">画表演区</button>
+        <button class="btn sm" id="clear">恢复全图</button>
+      </div>
+      <label><input id="dots" type="checkbox" checked> 匿名人数点</label>
+    </div>
+    <div class="stage-wrap">
+      <canvas id="picture" width="1140" height="756" aria-label="观察区域与匿名人数点"></canvas>
+      <div class="canvas-badge-bl" id="meta"></div>
+      <div class="canvas-legend-br"><span><i class="leg-dot" style="background:#38bdf8"></i>计入</span><span><i class="leg-dot" style="background:#34d399"></i>豁免</span></div>
+      <div class="loading-overlay visible" id="wait">正在识别图片…</div>
+    </div>
+    <div class="below"><span id="toolTip">选上方工具后，按住鼠标拖出矩形区域</span><span id="timing"></span></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">🖼️ 一键切换演示场景</div><small class="muted">AI 合成图片 · 模拟拍摄时间</small></div>
+    <div class="scenario-tabs" id="tabs"></div>
+    <div class="line controls">
+      <label>首张时间 <input type="time" id="start" step="1" value="14:00:00" required></label>
+      <label>间隔 <input type="number" id="interval" min="1" max="600" value="10" required> 秒</label>
+      <button class="btn sm primary" id="play">▶ 逐张演示</button>
+      <span id="index" class="muted"></span>
+    </div>
+    <div id="strip"></div>
+  </div>
+</section>
+<section class="col-right">
+  <div class="card"><div class="kpi-grid">
+    <div class="kpi-box"><div class="kpi-label">👥 观察区总人数</div><div class="kpi-val" id="total">—</div><div class="kpi-sub" id="included"></div></div>
+    <div class="kpi-box"><div class="kpi-label">📈 窗口内人数变化</div><div class="kpi-val" id="delta">—</div><div class="kpi-sub" id="base"></div></div>
+    <div class="kpi-box"><div class="kpi-label">📍 最集中位置人数</div><div class="kpi-val" id="peak">—</div><div class="kpi-sub" id="need"></div></div>
+    <div class="kpi-box"><div class="kpi-label">⏱ 同处围聚时长</div><div class="kpi-val" id="duration">—</div><div class="kpi-sub" id="target"></div></div>
+  </div></div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">📊 人数变化曲线</div><div class="legend">● 观察区总数　<b>● 参与判断</b></div></div>
+    <canvas id="plot" width="1000" height="272" aria-label="按拍摄时间绘制的人数曲线"></canvas>
+    <div class="below"><span>点击曲线回看对应图片</span><span id="range"></span></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">🛡️ 排除正常排队/演出（防误报）</div><span class="tag-badge pass" id="summary"></span></div>
+    <div class="line chips">
+      <label><input type="checkbox" id="queue"> 排队区</label>
+      <label><input type="checkbox" id="show"> 表演区</label>
+      <label><input type="checkbox" id="quiet"> 活动时段</label>
+      <div class="line"><input type="time" id="from" value="13:30" required> 至 <input type="time" id="to" value="15:00" required></div>
+    </div>
+    <div class="below"><span id="scope">区域内不参与判断，活动时段暂停全区提示</span><div class="tool-group"><button class="btn sm" id="save">保存方案</button><button class="btn sm" id="restore">载入</button></div></div>
+    <details class="adv-box">
+      <summary>🔧 调整突增、围聚与重复提醒阈值 <span>展开 ▾</span></summary>
+      <div class="settings">
+        <label>突增窗口（秒）<input id="window" type="number" min="5" max="600" value="60" required></label>
+        <label>最少净增（人）<input id="rise" type="number" min="1" max="300" value="10" required></label>
+        <label>围聚人数（人）<input id="minimum" type="number" min="2" max="300" value="8" required></label>
+        <label>持续时间（秒）<input id="dwell" type="number" min="10" max="3600" value="180" required></label>
+        <label>聚集半径（%）<input id="radius" type="number" min="5" max="70" value="34" required></label>
+        <label>同类冷却（秒）<input id="cooldown" type="number" min="0" max="3600" value="300" required></label>
+      </div>
+      <div class="below"><span>围聚至少需 3 张，间隔不超过 120 秒</span><button class="btn sm" id="defaults">恢复默认</button></div>
+    </details>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">📸 提示与人工复核 <span id="nEvents" class="tag-badge amber"></span></div><button class="btn sm primary" id="export">⬇ 保存截图和曲线</button></div>
+    <div id="events"></div>
+    <div class="review-disclaimer" id="reviewHint">仅作辅助提示，不自动定性或处置。</div>
+    <div class="review-btns">
+      <button class="btn sm primary" data-decision="需进一步核查">需进一步核查</button>
+      <button class="btn sm" data-decision="信息不足">信息不足</button>
+      <button class="btn sm danger" data-decision="排除异常">排除异常</button>
+    </div>
+    <details class="adv-box"><summary>复核记录（仅存本机）<span id="logCount"></span></summary><div class="review-log" id="log"></div></details>
+  </div>
+</section>
+</main>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="/static/src/main.js"></script></body></html>

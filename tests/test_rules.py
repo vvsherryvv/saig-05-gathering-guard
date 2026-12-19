@@ -1,7 +1,9 @@
-from app.rules import Series, evaluate
-from fastapi.testclient import TestClient
-from app.main import app, BASE
 import pytest
+from fastapi.testclient import TestClient
+
+from backend.app.api.schemas import Series
+from backend.app.main import BASE, app
+from backend.app.services.gathering import evaluate
 
 
 def group(n, x=0.5):
