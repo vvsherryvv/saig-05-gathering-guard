@@ -1,6 +1,6 @@
-from rules import Series, evaluate
+from app.rules import Series, evaluate
 from fastapi.testclient import TestClient
-from main import app, BASE
+from app.main import app, BASE
 import pytest
 
 

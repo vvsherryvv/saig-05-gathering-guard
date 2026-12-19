@@ -20,9 +20,9 @@ from PIL.Image import (
 )  # before detector registers optional decoders
 import torch
 from ultralytics import YOLO
-from rules import Series, evaluate
+from app.rules import Series, evaluate
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parents[1]
 device = (
     "mps"
     if torch.backends.mps.is_available()

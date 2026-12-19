@@ -19,6 +19,22 @@
 - **自动化测试与 CI**：[`tests/`](tests/) + [`.github/workflows/ci.yml`](.github/workflows/ci.yml) + [`Makefile`](Makefile) + [`pyproject.toml`](pyproject.toml)，执行 `make check` 一键完成语法检查、合规红线校验与端侧接口测试
 - **全天候监控流**：已接入总控工作台 **12 路 3 秒循环监控流**（`C01–C09` 对应 `#01–#09` 阳性样例流 + `C10–C12` 雨雾/大雪恶劣天气流），支持内网 `rtsp://` 零代码替换
 
+```text
+gathering-guard/
+├── .github/workflows/ci.yml   # GitHub Actions 语法与合规红线 CI
+├── app/                       # FastAPI 服务（main.py）与可单测聚拢规则引擎（rules.py）
+├── configs/edge_config.yaml   # 增速倍率、围聚人数与合规配置
+├── docs/ARCHITECTURE.md       # 端侧架构图、时空聚拢 ADR 与实测指标
+├── models/README.md           # YOLO11m 行人检测权重清单与许可说明
+├── sample_data/               # 合规广场聚集（2→17人）与冬季雨雪样本
+├── scripts/                   # benchmark.py / install-offline.sh
+├── static/                    # 零外部 CDN 值班界面（含排队/表演豁免区）
+├── tests/                     # 规则边界单测、API 与合规测试
+├── Dockerfile                 # 端侧容器镜像定义
+├── Makefile                   # make run / lint / test / check
+└── pyproject.toml             # 项目元数据与 pytest 配置
+```
+
 ---
 
 江岸区公安分局 · T01 公共安全视觉 AI · 端侧离线工程模块
@@ -38,7 +54,7 @@
 在新电脑解压后进入 gathering-guard 目录，执行
 
 ```sh
-bash install-offline.sh
+bash scripts/install-offline.sh
 bash start.sh
 ```
 

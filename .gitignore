@@ -2,6 +2,11 @@
 __pycache__/
 .pytest_cache/
 .DS_Store
-models/
+models/*.pt
+models/*.pth
+models/*.onnx
+models/*.torchscript
+models/*.bin
+models/*.safetensors
 wheelhouse/
 *.pyc

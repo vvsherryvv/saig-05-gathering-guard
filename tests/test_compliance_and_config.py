@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_python_sources_parse_cleanly():
-    for rel in ['main.py', 'rules.py']:
+    for rel in ['app/main.py', 'app/rules.py']:
         p = ROOT / rel
         assert p.is_file(), f"Missing source file: {rel}"
         ast.parse(p.read_text(encoding="utf-8"), filename=rel)
@@ -27,7 +27,7 @@ def test_edge_config_declares_offline_compliance():
 
 
 def test_no_face_or_plate_recognition_imports():
-    tree = ast.parse((ROOT / "main.py").read_text(encoding="utf-8"))
+    tree = ast.parse((ROOT / "app/main.py").read_text(encoding="utf-8"))
     imported = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):

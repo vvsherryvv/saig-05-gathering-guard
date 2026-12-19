@@ -16,6 +16,6 @@ jobs:
       - name: Install lightweight test runner
         run: pip install pytest
       - name: Static syntax check
-        run: python -m py_compile main.py rules.py
+        run: python -m py_compile app/main.py app/rules.py
       - name: Run compliance & config verification
         run: pytest -v tests/test_compliance_and_config.py
