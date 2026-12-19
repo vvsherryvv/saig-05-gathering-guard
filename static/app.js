@@ -148,7 +148,7 @@ function display(i){
   put("duration",pretty(r.duration));put("target","满 "+pretty(config.dwell)+" 且至少 3 张");
   $("delta").style.color=r.active.includes("rise")?"#fb7185":"#7dd3fc";
   put("meta",source+" · "+clock(r.time));put("range","共 "+pretty((rows.length-1)*config.interval));
-  put("index",(index+1)+" / "+rows.length);put("timing","YOLO11m · "+f.ms+" ms");
+  put("index",(index+1)+" / "+rows.length);put("timing","本机分析 · "+f.ms+" ms");
   put("reviewHint","第 "+(index+1)+" 张 · "+(decision()?.decision||"仅作提示，请人工复核，系统不自动处置。"));
   [...$("strip").children].forEach((b,j)=>b.classList.toggle("active",i===j));
   const tile=$("strip").children[i];$("strip").scrollLeft=tile.offsetLeft-( $("strip").clientWidth-tile.clientWidth)/2;
