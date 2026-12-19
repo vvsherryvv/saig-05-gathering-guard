@@ -1,0 +1,19 @@
+# #05 异常聚集预警 · 端侧声明式配置
+module:
+  id: "05"
+  name: "gathering-guard"
+  port: 8050
+  default_camera: "C05"
+model:
+  backbone: "yolo11m"
+  device: "auto"
+rules:
+  surge_ratio_threshold: 1.5
+  min_cluster_people: 8
+  dwell_window_frames: 3
+compliance:
+  offline_only: true
+  face_recognition: false
+  plate_recognition: false
+  auto_enforcement: false
+  human_review_required: true

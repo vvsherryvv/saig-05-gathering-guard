@@ -1,6 +1,6 @@
 # #05 街区异常聚集识别与防误报平台（端侧离线工程版）
 
-> 统一平台总控与多视角评测仓库：[saig-workbench](https://github.com/vvsherryvv/saig-workbench) ｜ 支持 4 路公开监控视频实时连续抽帧生成人数变化曲线与时空围聚分析。
+> 统一平台总控与多视角评测仓库：[saig-workbench](https://github.com/vvsherryvv/saig-workbench) ｜ 支持 12 路全天候监控视频（含雨雪天气）实时连续抽帧生成人数变化曲线与时空围聚分析。
 
 ## 工程研发路线：场景 → 选型 → 多视角评测 → 实测指标
 
@@ -11,6 +11,13 @@
 3. **公开监控接入与核心指标**：
    - 通过统一工作台「📹 多视角监控墙」，可直接选 **C01（CUHK Mall 真实高空监控）/ C03（Intel 行人通道监控）** 连续抽 4–6 帧生成人数曲线与聚集提示；
    - 内置 8 组回归场景（人数突增、持续围聚、排队区白名单、表演区白名单、活动时段、正常通行、雨中突增、雪中围聚）全部通过 `pytest` 自动化验证，完整结果见 [selftest.json](deliverables/selftest.json)。
+
+
+### 4. 工程目录结构与自动化验证
+- **声明式配置**：[`configs/edge_config.yaml`](configs/edge_config.yaml)（集中管理模型、阈值与合规红线）
+- **架构与选型文档**：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)（含 Mermaid 架构图、ADR 选型记录与端侧实测指标）
+- **自动化测试与 CI**：[`tests/`](tests/) + [`.github/workflows/ci.yml`](.github/workflows/ci.yml) + [`Makefile`](Makefile) + [`pyproject.toml`](pyproject.toml)，执行 `make check` 一键完成语法检查、合规红线校验与端侧接口测试
+- **全天候监控流**：已接入总控工作台 **12 路 3 秒循环监控流**（`C01–C09` 对应 `#01–#09` 阳性样例流 + `C10–C12` 雨雾/大雪恶劣天气流），支持内网 `rtsp://` 零代码替换
 
 ---
 
